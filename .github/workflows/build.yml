@@ -1,0 +1,36 @@
+name: Build Sandworm Mod
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Extract mod ZIP
+        run: |
+          unzip -q sandworm-neoforge-26.3.zip -d extracted
+
+      - name: Build mod
+        run: |
+          cd extracted/sandworm
+          chmod +x gradlew
+          ./gradlew build --no-daemon
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: sandworm-neoforge-26.3
+          path: extracted/sandworm/build/libs/*.jar
+          if-no-files-found: error
